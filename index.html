@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Will You Be My Valentine? ❤️</title>
+
+<style>
+body {
+margin: 0;
+height: 100vh;
+font-family: "Comic Sans MS", cursive, sans-serif;
+display: flex;
+justify-content: center;
+align-items: center;
+overflow: hidden;
+background: linear-gradient(135deg, #ff4d6d, #ffafcc, #ffc8dd, #bde0fe);
+background-size: 300% 300%;
+animation: bgMove 6s infinite alternate;
+position: relative;
+}
+
+@keyframes bgMove {
+0% { background-position: 0% 50%; }
+100% { background-position: 100% 50%; }
+}
+
+.container {
+text-align: center;
+background: rgba(255, 255, 255, 0.25);
+padding: 30px;
+border-radius: 25px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+backdrop-filter: blur(10px);
+width: 85%;
+max-width: 400px;
+position: relative;
+z-index: 2;
+}
+
+h1 {
+font-size: 2rem;
+color: #fff;
+text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+}
+
+p {
+color: white;
+font-size: 1.1rem;
+margin-bottom: 25px;
+}
+
+button {
+font-size: 1.2rem;
+border: none;
+padding: 14px 28px;
+border-radius: 15px;
+cursor: pointer;
+font-weight: bold;
+transition: 0.15s ease-in-out;
+user-select: none;
+touch-action: none;
+}
+
+#yesBtn {
+background: #06d6a0;
+color: white;
+width: 80%;
+margin-top: 10px;
+box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#yesBtn:active {
+transform: scale(0.95);
+}
+
+#noBtn {
+background: #ff006e;
+color: white;
+position: absolute;
+left: 50%;
+top: 75%;
+transform: translate(-50%, -50%);
+box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+z-index: 3;
+width: 70%;
+}
+
+.popup {
+display: none;
+margin-top: 20px;
+font-size: 1.4rem;
+color: white;
+font-weight: bold;
+text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+from { transform: scale(0.5); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}
+
+.hearts {
+position: absolute;
+width: 100%;
+height: 100%;
+overflow: hidden;
+top: 0;
+left: 0;
+z-index: 1;
+}
+
+.heart {
+position: absolute;
+color: rgba(255,255,255,0.75);
+font-size: 20px;
+animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+0% {
+transform: translateY(100vh) scale(0.5);
+opacity: 0;
+}
+50% { opacity: 1; }
+100% {
+transform: translateY(-10vh) scale(1.2);
+opacity: 0;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="container">
+<h1>Will You Be My Valentine? ❤️</h1>
+<p>You can try saying No... but good luck 😌💘</p>
+
+<button id="yesBtn">Yes 💕</button>
+
+<div class="popup" id="popupMsg">
+Yayyyy!! 😍❤️💍<br>
+I knew you’d say YES 🥹💖
+</div>
+</div>
+
+<button id="noBtn">No 💔</button>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const popupMsg = document.getElementById("popupMsg");
+
+const messages = [
+"Are you sure? 😏",
+"Do you really wanna do this? 🥺",
+"Come on babe ❤️",
+"But I love you 😭",
+"You're gonna make me cry 😢",
+"Plssss 😩💘",
+"Don't break my heart 💔",
+"Say yes already 😍",
+"I'll buy you chocolates 🍫",
+"Last chance 😤❤️"
+];
+
+let msgIndex = 0;
+let lastMoveTime = 0;
+
+function moveButton() {
+const padding = 20;
+
+const btnWidth = noBtn.offsetWidth;
+const btnHeight = noBtn.offsetHeight;
+
+const maxX = window.innerWidth - btnWidth - padding;
+const maxY = window.innerHeight - btnHeight - padding;
+
+const randomX = Math.floor(Math.random() * maxX) + padding;
+const randomY = Math.floor(Math.random() * maxY) + padding;
+
+noBtn.style.left = randomX + "px";
+noBtn.style.top = randomY + "px";
+}
+
+function changeMessage() {
+noBtn.innerText = messages[msgIndex];
+msgIndex = (msgIndex + 1) % messages.length;
+}
+
+function escapeIfClose(x, y) {
+const rect = noBtn.getBoundingClientRect();
+const centerX = rect.left + rect.width / 2;
+const centerY = rect.top + rect.height / 2;
+
+const distanceX = Math.abs(x - centerX);
+const distanceY = Math.abs(y - centerY);
+
+// Escape range
+if (distanceX < 120 && distanceY < 120) {
+const now = Date.now();
+
+// prevent too-fast jitter
+if (now - lastMoveTime > 250) {
+changeMessage();
+moveButton();
+lastMoveTime = now;
+}
+}
+}
+
+// Touch move works best for mobile
+document.addEventListener("touchmove", (e) => {
+const touch = e.touches[0];
+escapeIfClose(touch.clientX, touch.clientY);
+});
+
+// Also escape if tapped
+noBtn.addEventListener("touchstart", (e) => {
+e.preventDefault();
+changeMessage();
+moveButton();
+});
+
+noBtn.addEventListener("click", () => {
+changeMessage();
+moveButton();
+});
+
+yesBtn.addEventListener("click", () => {
+popupMsg.style.display = "block";
+noBtn.style.display = "none";
+yesBtn.innerText = "Yesss ❤️😍";
+yesBtn.style.background = "#ff006e";
+});
+
+// Floating hearts
+const heartsContainer = document.getElementById("hearts");
+
+function createHeart() {
+const heart = document.createElement("div");
+heart.classList.add("heart");
+heart.innerHTML = "❤️";
+
+heart.style.left = Math.random() * 100 + "vw";
+heart.style.fontSize = Math.random() * 25 + 15 + "px";
+heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+
+heartsContainer.appendChild(heart);
+
+setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 250);
+
+// Start position
+moveButton();
+</script>
+
+</body>
+</html>
